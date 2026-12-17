@@ -273,6 +273,17 @@ private fun SettingsScreen(
                 state.deleteAfterUpload, true, onDeleteAfterUpload)
             SwitchRow("Keep voicemails I haven't played", "They are uploaded now and deleted after you play them.",
                 state.keepUnplayed, state.deleteAfterUpload, onKeepUnplayed)
+
+            SectionTitle("About", side)
+            val uri = androidx.compose.ui.platform.LocalUriHandler.current
+            Column(side.padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("Voicemail Backup ${BuildConfig.VERSION_NAME}. Open source under the MIT license.",
+                    style = MaterialTheme.typography.bodyMedium)
+                Text("MP3 encoding uses jump3r, a Java version of LAME, under the LGPL 2.1.",
+                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                TextButton({ uri.openUri("https://github.com/joshlevinson/voicemail-backup") }) { Text("Source code") }
+                TextButton({ uri.openUri("https://joshlevinson.github.io/voicemail-backup-site/privacy.html") }) { Text("Privacy policy") }
+            }
         }
     }
 }

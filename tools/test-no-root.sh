@@ -6,7 +6,8 @@ set -e
 export ANDROID_SERIAL=$1
 case "$1" in emulator-*) ;; *) echo "Give an emulator serial, such as emulator-5554"; exit 1;; esac
 cd "$(dirname "$0")/.."
-P=app.voicemailbackup
+P=io.github.joshlevinson.voicemailbackup
+C=app.voicemailbackup
 U="content://com.android.voicemail/voicemail"
 OWN="source_package=com.android.shell"
 ./gradlew -q assembleDebug assembleDebugAndroidTest
@@ -22,9 +23,9 @@ adb shell "content write --uri '$U/$ID?$OWN' < /data/local/tmp/tone.amr"
 adb shell "content query --uri '$U?$OWN' --projection _id:has_content:mime_type:deleted"
 BEFORE=$(adb shell cmd role get-role-holders android.app.role.DIALER)
 T=$P.test/androidx.test.runner.AndroidJUnitRunner
-adb shell am instrument -w -e class $P.Mp3ConverterTest $T
+adb shell am instrument -w -e class $C.Mp3ConverterTest $T
 adb logcat -c
-adb shell am instrument -w -e class $P.NoRootFlowTest $T
+adb shell am instrument -w -e class $C.NoRootFlowTest $T
 sleep 2
 AFTER=$(adb shell cmd role get-role-holders android.app.role.DIALER)
 echo "Phone app before: $BEFORE, after: $AFTER"

@@ -7,14 +7,35 @@ android {
     namespace = "app.voicemailbackup"
     compileSdk { version = release(37) { minorApiLevel = 1 } }
     defaultConfig {
-        applicationId = "app.voicemailbackup"
+        applicationId = "io.github.joshlevinson.voicemailbackup"
         minSdk = 31
         targetSdk = 36
         versionCode = 1
-        versionName = "1.0"
+        versionName = "1.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
-    buildFeatures { compose = true }
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
+    signingConfigs {
+        // Only set when building a release with tools/release.sh.
+        System.getenv("VMB_KEYSTORE")?.let { path ->
+            create("release") {
+                storeFile = file(path)
+                storePassword = System.getenv("VMB_KEYSTORE_PASSWORD")
+                keyAlias = "release"
+                keyPassword = System.getenv("VMB_KEYSTORE_PASSWORD")
+            }
+        }
+    }
+    buildTypes {
+        release {
+            // Not shrunk: VoicemailDeleter is started by name from a shell, which R8 can't see.
+            isMinifyEnabled = false
+            signingConfig = signingConfigs.findByName("release")
+        }
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
